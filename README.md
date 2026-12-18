@@ -1,0 +1,102 @@
+# transcribe-web
+
+ถอดเสียงวิดีโอ → ข้อความ (ไทย/อังกฤษ) **ในเบราว์เซอร์ล้วน** ด้วย Whisper + Transformers.js บน WebGPU
+ไม่มี server ไม่มี build step — เป็นไฟล์ static ขึ้น GitHub Pages / Cloudflare Pages ได้ทันที
+(เวอร์ชัน Docker + faster-whisper อยู่ที่ `../video-transcribe/`)
+
+## รันทดสอบในเครื่อง
+ต้องเปิดผ่าน http (ES modules + Web Worker ใช้กับ `file://` ไม่ได้)
+```powershell
+python -m http.server 8780 --directory ai-tools/transcribe-web
+# เปิด http://127.0.0.1:8780 ด้วย Chrome / Edge
+```
+
+## โครงสร้างโค้ด (แยกให้ทำงานคู่ขนานได้)
+แต่ละโมดูลมีหน้าที่เดียว คุยกันผ่าน interface ด้านล่างเท่านั้น — แก้ภายในโมดูลได้อิสระถ้าไม่เปลี่ยน interface
+
+| ไฟล์ | หน้าที่ | Interface (export) | ขึ้นกับ |
+|---|---|---|---|
+| `js/config.js` | ค่าตั้งทั้งหมด: โมเดล, ภาษา, ขนาดหน้าต่างเสียง, **บริจาค** | `MODELS, DEFAULT_MODEL, LANGUAGES, WINDOW_SEC, CUT_SEARCH_SEC, DONATE, TRANSFORMERS_URL` | – |
+| `js/audio.js` | ไฟล์ → PCM 16kHz mono, แบ่งช่วงที่จุดเงียบ, เล่นเสียง | `fileToPcm(file)`, `splitWindows(pcm, winSec, searchSec)`, `slice(pcm, a, b)`, `play(pcm, a, b)` | Web Audio |
+| `js/asr-worker.js` | รัน Whisper ใน Web Worker (Transformers.js) | โปรโตคอลข้อความ `load / transcribe / relisten` (ดูหัวไฟล์) | config, CDN |
+| `js/asr.js` | ห่อ worker เป็น Promise | `new ASR()` → `.load(key, onProgress)`, `.transcribe(pcm, {language, task, offset})`, `.relisten(pcm, {language, task})` | config, worker |
+| `js/editor.js` | แสดง/แก้ผลถอดเสียง, popup เลือกข้อความ | `createEditor(el, {onPlay, onRelisten, onChange})` → `.setSegments(segs)`, `.getSegments()` | – |
+| `js/export.js` | TXT / SRT / VTT (pure functions) | `toTxt, toSrt, toVtt, download(segs, fmt, name)` | – |
+| `js/store.js` | เก็บงานใน IndexedDB ของผู้ใช้ | `saveProject, getProject, listProjects, deleteProject` | – |
+| `js/gpu.js` | ตรวจ WebGPU / มือถือ / RAM, `?device=cpu` | `detectGpu()` → `{ok, name, f16}`, `FORCE_CPU`, `IS_MOBILE`, `DEVICE_MEMORY` | – |
+| `js/donate.js` | กล่องบริจาค | `renderDonate(el)` | config, i18n |
+| `js/feedback.js` | แจ้งปัญหา / เสนอแนะ + แนบข้อมูลเครื่อง | `renderFeedback(el)`, `fbContext`, `errorReportLink()` | config, i18n, gpu |
+| `js/i18n.js` | **ข้อความทุกภาษา** (ไทย/อังกฤษ) + สลับภาษา | `t(key, vars)`, `setLang(l)`, `getLang()`, `applyDom()`, event `langchange` | – |
+| `js/analytics.js` | สถิติการใช้งาน (ปิดเป็นค่าเริ่มต้น) | `initAnalytics()`, `track(name, params)` | config |
+| `js/ads.js` | ช่องโฆษณา AdSense (ปิดเป็นค่าเริ่มต้น) | `renderAd(el)` | config |
+| `js/app.js` | ตัวประสาน: ผูก UI กับโมดูลทั้งหมด | – | ทุกโมดูล |
+| `index.html`, `css/style.css` | โครงหน้า / สไตล์ | – | – |
+
+**รูปแบบข้อมูลกลาง**
+```js
+segment = { start: 3.17, end: 6.47, text: "...", edited?: true }   // วินาที
+project = { id, name, created, language, task, model, segments: segment[], pcm: Float32Array }
+```
+
+**ตัวอย่างการแบ่งงาน**: คนหนึ่งทำ `editor.js` + `css` (UX), อีกคนทำ `asr-worker.js` (เพิ่มโมเดลไทย/ความเร็ว),
+อีกคนทำ `donate.js` + หน้า landing — ไม่ชนกันเพราะแตะคนละไฟล์
+
+## สองภาษา
+- ข้อความทั้งหมดอยู่ใน `js/i18n.js` (`DICT.th` / `DICT.en`) — **ห้ามเขียนข้อความตายตัวในโมดูลอื่น** ให้ใช้ `t("key")`
+- โมดูลที่ไม่มี UI (audio, worker, gpu) ส่ง error เป็น key เช่น `throw new Error("err.decode")` แล้ว UI แปลด้วย `t(e.message)`
+- ลำดับเลือกภาษา: `?lang=en` ใน URL > ที่ผู้ใช้เคยเลือก > ภาษาเบราว์เซอร์; สลับแล้ว URL เปลี่ยนตาม (แชร์ลิงก์ได้ภาษาเดียวกัน)
+
+## SEO (ให้ Google หาเจอ)
+มีให้แล้ว: title/description คีย์เวิร์ดไทย, `hreflang` th/en, canonical ตามภาษา, Open Graph + รูป `assets/og.png`
+(ต้นฉบับ `assets/og-src.html`), JSON-LD (WebApplication + FAQPage), ส่วน "วิธีใช้ / คำถามที่พบบ่อย" เป็นข้อความจริงใน HTML, `sitemap.xml`
+
+ตอนขึ้นเว็บจริง:
+1. ถ้าไม่ได้ใช้ URL `https://sontayat1990-art.github.io/transcribe/` ให้แทนที่ทุกจุด (`index.html`, `sitemap.xml`, `robots.txt`)
+2. `robots.txt` มีผลเฉพาะที่ **root ของโดเมน** — ถ้าเว็บอยู่ในโฟลเดอร์ย่อย ให้เอาบรรทัด `Sitemap:` ไปใส่ใน robots.txt ของ repo หลัก
+3. สมัคร [Google Search Console](https://search.google.com/search-console) → ยืนยันความเป็นเจ้าของ → ส่ง `sitemap.xml` → ขอ index หน้าแรก
+4. ทดสอบ rich result: [Rich Results Test](https://search.google.com/test/rich-results) / ทดสอบรูปตอนแชร์: Facebook Sharing Debugger
+5. ที่ช่วย SEO มากที่สุดในระยะยาวคือ **ลิงก์จากที่อื่น** — โพสต์ในกลุ่ม Facebook คนทำคลิป/YouTuber, Pantip, ใส่ลิงก์ใน README GitHub
+
+## สถิติ / โฆษณา (ปิดไว้ทั้งคู่)
+- สถิติ: ตั้ง `ANALYTICS.provider` ใน `config.js` เป็น `"cloudflare"` (นับ page view, ไม่มี cookie), `"goatcounter"` หรือ `"ga4"` (นับ event ได้)
+  - event ที่ส่ง: `transcribe_done` (นาที, โมเดล, ภาษา, device, ความเร็ว), `relisten`, `export`, `gpu_check`, `lang_switch` — **ไม่ส่งชื่อไฟล์หรือข้อความ**
+  - ถ้าใช้ GA4 (มี cookie) ควรเพิ่มแบนเนอร์ขอความยินยอมตาม PDPA
+- โฆษณา: ตั้ง `ADS.enabled = true` + `adsenseClient` + `slot` — ต้องมีโดเมนของตัวเองและผ่านการอนุมัติ AdSense ก่อน
+
+## แจ้งปัญหา / เสนอแนะ (ซ่อนไว้จนกว่าจะตั้ง `FEEDBACK` ใน `js/config.js`)
+ทุกลิงก์แนบ "ข้อมูลเครื่อง" ให้อัตโนมัติ: เบราว์เซอร์, การ์ดจอ, รุ่นโมเดล, ความเร็ว, error key — **ไม่แนบชื่อไฟล์หรือข้อความ**
+ถ้าถอดเสียงไม่สำเร็จ จะมีลิงก์ "แจ้งปัญหานี้" ใต้ข้อความ error (ใช้ฟอร์มก่อน ถ้าไม่มีฟอร์มจึงใช้ GitHub)
+
+**1. ฟอร์มไม่ต้องล็อกอิน (Google Forms)**
+1. สร้างฟอร์ม คำถามแนะนำ:
+   - ประเภท (ตัวเลือก): แจ้งปัญหา / คำที่ถอดผิด / อยากได้ฟีเจอร์ / อื่นๆ
+   - รายละเอียด (ย่อหน้า, บังคับ)
+   - อีเมลติดต่อกลับ (ไม่บังคับ)
+   - ข้อมูลเครื่อง (ย่อหน้า) — หน้าเว็บกรอกให้
+2. ⋮ → "รับลิงก์ที่กรอกไว้ล่วงหน้า" → พิมพ์ `__INFO__` ในช่อง "ข้อมูลเครื่อง" → คัดลอกลิงก์
+3. วางเป็น `FEEDBACK.formUrl` (ต้องมี `entry.xxxx=__INFO__` อยู่ในลิงก์)
+4. ในแท็บ "คำตอบ" กดสร้าง Google Sheet / เปิดแจ้งเตือนอีเมล
+- ใช้ Tally ก็ได้: สร้าง hidden field ชื่อ `info` แล้วใส่ `https://tally.so/r/xxxx?info=__INFO__`
+
+**2. GitHub Issues**
+- เทมเพลตอยู่ใน `.github/ISSUE_TEMPLATE/` (`bug.yml`, `feature.yml`, `config.yml`) — ใช้ได้เมื่อโฟลเดอร์นี้เป็น root ของ repo
+- ตั้ง `FEEDBACK.githubRepo = "owner/repo"` — ลิงก์จะเปิด `issues/new?template=bug.yml&environment=...` (GitHub กรอกช่อง id `environment` ให้)
+- มีฟอร์มแล้ว: เปิด `contact_links` ใน `config.yml` ให้คนไม่มีบัญชีไปที่ฟอร์ม
+
+## ตั้งค่าบริจาค
+แก้ `DONATE` ใน `js/config.js` แล้ววางรูป QR ที่ `assets/promptpay.jpg`
+- สร้าง QR จากแอปธนาคาร (รับเงิน) ด้วย **PromptPay เบอร์โทร/e-Wallet** — อย่าใช้เลขบัตรประชาชน (ใครสแกนก็เห็น)
+
+## เครื่องไม่มี GPU / จำกัดการใช้ GPU
+- **ทดสอบโหมด CPU:** เปิด `?device=cpu` → บังคับใช้ WASM + รุ่น Small (วัดได้ ~0.1–0.21x realtime บน 28 คอร์ ไม่มี cross-origin isolation; ไทยผิดเยอะ)
+- ก่อนเริ่มจะแสดงกล่อง `#warn`: ไม่มี GPU (พร้อมประมาณเวลาจาก `SPEED.wasm`), ประมาณเวลา GPU (`SPEED.webgpu`), มือถือ, RAM น้อย, Small+ไทย และทางเลือกอื่น
+- **จำกัด GPU** (`#limit`, ระดับใน `GPU_LIMIT_LEVELS`): duty cycle — ถอดหนึ่งช่วงแล้วพัก `work × (100/n − 1)` → โหลดเฉลี่ย ≈ n% (ขณะทำงานยังเต็มแรง เบราว์เซอร์ตั้งเพดานจริงไม่ได้) จำค่าไว้ใน localStorage; ปิดอัตโนมัติในโหมด CPU
+  - วัดจริงที่ 50%: ช่วงทำงาน 30–55% / ช่วงพัก ~5%, คลิป 57 วินาทีใช้ 1:36
+- ระหว่างถอดแสดงเวลาที่เหลือ (คิดจากความเร็วจริงรวมเวลาพัก)
+
+## ข้อจำกัด
+- ภาษาไทยต้องใช้ **large-v3 ตัวเต็ม** (ดาวน์โหลด ~2.1GB, ~1.2x realtime บน RTX 3060 Ti) — turbo สะกดไทยผิดเยอะ แอปเลือกให้อัตโนมัติตามภาษา
+- ต้องเลือกภาษาเอง (Transformers.js ยังตรวจภาษาอัตโนมัติไม่ได้)
+- เบราว์เซอร์อ่านอุณหภูมิ/VRAM การ์ดจอไม่ได้ (ข้อจำกัดด้านความเป็นส่วนตัว)
+- ไฟล์ใหญ่มาก (> ~1-2 ชม.) อาจใช้ RAM เยอะ เพราะ `decodeAudioData` ถอดเสียงทั้งไฟล์ในหน่วยความจำ
+- ยังไม่มีโมเดล Whisper ไทย (Thonburian) แบบ ONNX — ถ้าแปลงเองแล้วอัปขึ้น Hugging Face จะเพิ่มใน `MODELS` ได้ทันที

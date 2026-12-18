@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sontayat1990-art.github.io/transcribe/sitemap.xml

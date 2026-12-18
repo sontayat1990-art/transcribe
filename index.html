@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SEO: ค่าเริ่มต้นเป็นภาษาไทย (Google อ่านได้ทันทีโดยไม่ต้องรัน JS); ?lang=en = หน้าอังกฤษ -->
+<!-- ถ้าเปลี่ยนโดเมน ให้แก้ URL ในไฟล์นี้ + sitemap.xml + robots.txt (ค้นคำว่า sontayat1990-art) -->
+<title>ถอดเสียงวิดีโอเป็นข้อความ ฟรี ภาษาไทย ทำซับไตเติลอัตโนมัติ | AI บนเครื่องคุณ</title>
+<meta name="description" content="ถอดเสียงจากวิดีโอเป็นข้อความภาษาไทย/อังกฤษฟรี ด้วย AI Whisper บนการ์ดจอของคุณเอง ไม่ต้องอัปโหลดไฟล์ ไม่ต้องสมัคร ส่งออกซับไตเติล SRT, VTT, TXT">
+<meta name="keywords" content="ถอดเสียงเป็นข้อความ, แปลงเสียงเป็นข้อความ, ถอดเทป, ทำซับไตเติล, ซับไทยอัตโนมัติ, speech to text ภาษาไทย, video to text, Whisper, SRT">
+<link rel="canonical" href="https://sontayat1990-art.github.io/transcribe/">
+<link rel="alternate" hreflang="th" href="https://sontayat1990-art.github.io/transcribe/">
+<link rel="alternate" hreflang="en" href="https://sontayat1990-art.github.io/transcribe/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://sontayat1990-art.github.io/transcribe/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+<!-- แชร์ลง Facebook / LINE / X แล้วขึ้นรูป + คำอธิบาย -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ถอดเสียงวิดีโอเป็นข้อความ">
+<meta property="og:title" content="ถอดเสียงวิดีโอเป็นข้อความ ฟรี — AI ทำงานบนเครื่องคุณ">
+<meta property="og:description" content="ภาษาไทย/อังกฤษ ส่งออกซับไตเติล SRT/VTT/TXT ไฟล์ไม่ถูกอัปโหลด ไม่ต้องสมัคร">
+<meta property="og:url" content="https://sontayat1990-art.github.io/transcribe/">
+<meta property="og:image" content="https://sontayat1990-art.github.io/transcribe/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Structured data: บอก Google ว่าเป็นเว็บแอปฟรี + คำถามที่พบบ่อย (อาจขึ้นเป็น rich result) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "ถอดเสียงวิดีโอเป็นข้อความ (Video to Text)",
+      "url": "https://sontayat1990-art.github.io/transcribe/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS, Linux, ChromeOS (Chrome / Edge with WebGPU)",
+      "browserRequirements": "Requires WebGPU (Chrome or Edge)",
+      "inLanguage": ["th", "en"],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "THB" },
+      "description": "ถอดเสียงจากวิดีโอเป็นข้อความภาษาไทยและอังกฤษ ด้วย AI Whisper ที่ทำงานบนการ์ดจอของผู้ใช้ ไฟล์ไม่ถูกอัปโหลด ส่งออก SRT, VTT, TXT",
+      "featureList": ["ถอดเสียงภาษาไทยและอังกฤษ", "แปลเป็นภาษาอังกฤษ", "ส่งออกซับไตเติล SRT / VTT / TXT", "ประมวลผลในเครื่อง ไม่อัปโหลดไฟล์", "ฟังซ้ำและแก้ไขทีละบรรทัด"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "ถอดเสียงวิดีโอเป็นข้อความฟรีจริงไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ฟรีทั้งหมด ไม่ต้องสมัคร ไม่จำกัดจำนวนไฟล์ เพราะ AI ทำงานบนการ์ดจอของคุณเอง ไม่มีค่า server" } },
+        { "@type": "Question", "name": "ไฟล์วิดีโอถูกอัปโหลดไปที่ไหนไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ไม่ ไฟล์อยู่ในเครื่องคุณตลอด เว็บจะดาวน์โหลดเฉพาะโมเดล AI มาครั้งแรกครั้งเดียว" } },
+        { "@type": "Question", "name": "ทำซับไตเติลภาษาไทยอัตโนมัติได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ได้ ส่งออกเป็นไฟล์ SRT หรือ VTT พร้อมเวลา นำไปใส่ใน YouTube, CapCut, Premiere หรือโปรแกรมตัดต่ออื่นได้ทันที" } },
+        { "@type": "Question", "name": "ต้องใช้คอมพิวเตอร์แบบไหน",
+          "acceptedAnswer": { "@type": "Answer", "text": "ใช้ Chrome หรือ Edge รุ่นล่าสุดบนเครื่องที่มีการ์ดจอ (รองรับ WebGPU) ถ้าไม่มีการ์ดจอ ใช้รุ่น Small บน CPU ได้แต่จะช้า" } }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="top">
+      <h1 data-i18n="h1">ถอดเสียงวิดีโอเป็นข้อความ</h1>
+      <button id="lang-switch" class="lang" data-i18n="switch">English</button>
+    </div>
+    <p class="muted" data-i18n="sub">ไทย / อังกฤษ · ส่งออกซับไตเติล SRT, VTT, TXT · <b>ไฟล์ไม่ถูกอัปโหลด</b> ทุกอย่างประมวลผลบนการ์ดจอของคุณ</p>
+    <p class="small" id="gpu" data-i18n="gpu.checking">กำลังตรวจการ์ดจอ…</p>
+  </header>
+
+  <section class="card">
+    <div id="drop" role="button" tabindex="0">
+      <span data-i18n="drop"><b>ลากไฟล์วิดีโอหรือเสียงมาวาง</b> หรือคลิกเพื่อเลือก</span><br>
+      <span id="picked" class="muted"></span>
+    </div>
+    <input id="file" type="file" accept="video/*,audio/*" hidden>
+    <div class="row">
+      <label><span data-i18n="lbl.language">ภาษาในคลิป</span> <select id="language"></select></label>
+      <label><span data-i18n="lbl.task">ผลลัพธ์</span>
+        <select id="task">
+          <option value="transcribe" data-i18n="task.transcribe">ข้อความภาษาเดิม</option>
+          <option value="translate" data-i18n="task.translate">แปลเป็นอังกฤษ</option>
+        </select>
+      </label>
+      <label><span data-i18n="lbl.model">โมเดล</span> <select id="model"></select></label>
+      <label data-i18n-title="lbl.limitHelp"><span><input type="checkbox" id="limit"> <span data-i18n="lbl.limit">จำกัดการใช้การ์ดจอ</span></span>
+        <select id="limit-level" disabled></select></label>
+      <button id="go" class="primary" disabled data-i18n="btn.start">เริ่มถอดเสียง</button>
+    </div>
+    <div id="warn" hidden></div>
+    <div id="status" hidden>
+      <div class="small" id="status-text"></div>
+      <a class="small" id="status-fb" hidden target="_blank" rel="noopener" data-i18n="fb.reportThis">แจ้งปัญหานี้ให้ผู้พัฒนา</a>
+      <div class="bar"><div id="status-bar"></div></div>
+      <div class="muted small" id="device"></div>
+    </div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="head"><b id="result-name"></b>
+      <div class="row-actions">
+        <button data-export="txt">TXT</button><button data-export="srt">SRT</button><button data-export="vtt">VTT</button>
+        <button id="copy" data-i18n="btn.copy">คัดลอก</button>
+      </div>
+    </div>
+    <div id="editor"></div>
+  </section>
+
+  <section class="card" id="donate"></section>
+
+  <!-- แจ้งปัญหา / เสนอแนะ: ซ่อนอยู่จนกว่าจะตั้ง FEEDBACK ใน config.js -->
+  <section class="card feedback" id="feedback" hidden></section>
+
+  <!-- ช่องโฆษณา: ซ่อนอยู่จนกว่าจะเปิด ADS ใน config.js -->
+  <aside class="ad" id="ad" hidden></aside>
+
+  <section class="card">
+    <b data-i18n="hist.title">งานที่เก็บไว้ในเครื่องนี้</b>
+    <div id="history"></div>
+  </section>
+
+  <!-- เนื้อหาข้อความจริงสำหรับคนอ่าน + Google (คีย์เวิร์ดหลักอยู่ในหัวข้อ) -->
+  <section class="card info">
+    <h2 data-i18n="seo.howTitle">วิธีถอดเสียงวิดีโอเป็นข้อความ</h2>
+    <ol data-i18n="seo.howSteps">
+      <li>ลากไฟล์วิดีโอ (MP4, MOV, MKV) หรือไฟล์เสียง (MP3, WAV, M4A) มาวาง</li>
+      <li>เลือกภาษาในคลิป ไทย หรือ อังกฤษ แล้วกด “เริ่มถอดเสียง”</li>
+      <li>ครั้งแรกเว็บจะดาวน์โหลดโมเดล AI (ครั้งเดียว) จากนั้นข้อความจะทยอยขึ้นพร้อมเวลา</li>
+      <li>ตรวจทาน ลากเลือกคำที่สงสัยเพื่อฟังเสียงจริงหรือให้ AI ฟังซ้ำ แล้วดาวน์โหลดเป็น SRT / VTT / TXT</li>
+    </ol>
+    <h2 data-i18n="seo.faqTitle">คำถามที่พบบ่อย</h2>
+    <div data-i18n="seo.faq">
+      <h3>ถอดเสียงวิดีโอเป็นข้อความฟรีจริงไหม</h3>
+      <p>ฟรีทั้งหมด ไม่ต้องสมัคร ไม่จำกัดจำนวนไฟล์ เพราะ AI ทำงานบนการ์ดจอของคุณเอง ไม่มีค่า server</p>
+      <h3>ไฟล์วิดีโอถูกอัปโหลดไปที่ไหนไหม</h3>
+      <p>ไม่ ไฟล์อยู่ในเครื่องคุณตลอด เว็บจะดาวน์โหลดเฉพาะโมเดล AI มาครั้งแรกครั้งเดียว เหมาะกับคลิปที่เป็นความลับ เช่น บันทึกการประชุม สัมภาษณ์ ถอดเทป</p>
+      <h3>ทำซับไตเติลภาษาไทยอัตโนมัติได้ไหม</h3>
+      <p>ได้ ส่งออกเป็นไฟล์ SRT หรือ VTT พร้อมเวลา นำไปใส่ใน YouTube, CapCut, Premiere หรือโปรแกรมตัดต่ออื่นได้ทันที</p>
+      <h3>ต้องใช้คอมพิวเตอร์แบบไหน</h3>
+      <p>ใช้ Chrome หรือ Edge รุ่นล่าสุดบนเครื่องที่มีการ์ดจอ (รองรับ WebGPU) ถ้าไม่มีการ์ดจอ ใช้รุ่น Small บน CPU ได้แต่จะช้า</p>
+    </div>
+  </section>
+
+  <footer class="muted small" data-i18n="footer">
+    ใช้โมเดล OpenAI Whisper ผ่าน Transformers.js (WebGPU) · โมเดลดาวน์โหลดจาก Hugging Face ครั้งแรกครั้งเดียว แล้วเบราว์เซอร์เก็บไว้ ·
+    แนะนำ Chrome / Edge บนเครื่องที่มีการ์ดจอ
+  </footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

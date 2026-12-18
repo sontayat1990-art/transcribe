@@ -1,0 +1,39 @@
+name: 🐞 แจ้งปัญหา / Bug report
+description: ถอดเสียงไม่ได้ ช้าผิดปกติ ข้อความผิดเยอะ หรือหน้าเว็บค้าง / Something doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ขอบคุณที่ช่วยแจ้งครับ 🙏 **ห้ามแนบไฟล์หรือข้อความที่เป็นความลับ** — ถ้าจำเป็นให้ตัดมาแค่ท่อนสั้นๆ ที่ไม่ใช่ข้อมูลส่วนตัว
+        Thanks for reporting! **Do not attach confidential files or transcripts.**
+  - type: textarea
+    id: what
+    attributes:
+      label: เกิดอะไรขึ้น / What happened?
+      description: เช่น ข้อความ error ที่ขึ้น, คำที่ถอดผิด (ผิด → ที่ถูก), ค้างที่ขั้นตอนไหน
+      placeholder: "ถอดคลิปภาษาไทย 10 นาที ค้างที่ 'กำลังโหลดโมเดล' 85%"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: ทำอะไรก่อนเกิดปัญหา / Steps to reproduce
+      placeholder: |
+        1. เลือกไฟล์ MP4 ยาว 10 นาที
+        2. ภาษาไทย, รุ่น Large v3
+        3. กดเริ่มถอดเสียง
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: เกิดบ่อยแค่ไหน / How often?
+      options:
+        - ทุกครั้ง / Every time
+        - บางครั้ง / Sometimes
+        - ครั้งเดียว / Once
+  - type: textarea
+    id: environment
+    attributes:
+      label: ข้อมูลเครื่อง / Environment
+      description: กรอกให้อัตโนมัติเมื่อกดลิงก์จากหน้าเว็บ — ถ้าว่าง บอกเบราว์เซอร์และการ์ดจอที่ใช้
+      render: text

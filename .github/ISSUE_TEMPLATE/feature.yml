@@ -1,0 +1,22 @@
+name: 💡 เสนอฟีเจอร์ / Feature request
+description: อยากให้เพิ่มหรือปรับอะไร / Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: อยากได้อะไร / What would you like?
+      placeholder: "อยากให้ส่งออกเป็นไฟล์ Word ได้"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: จะใช้ทำอะไร / Why do you need it?
+      description: เล่างานที่ทำอยู่ ช่วยให้ออกแบบได้ตรงจุด
+  - type: textarea
+    id: environment
+    attributes:
+      label: ข้อมูลเครื่อง / Environment
+      description: กรอกให้อัตโนมัติเมื่อกดลิงก์จากหน้าเว็บ (ไม่บังคับ)
+      render: text
