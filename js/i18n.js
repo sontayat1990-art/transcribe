@@ -206,10 +206,25 @@ export const DICT = {
 };
 
 const KEY = "transcribe-web.lang";
-// ลำดับ: ?lang= ใน URL (ให้ Google เข้าหน้าอังกฤษได้ตาม hreflang) > ที่ผู้ใช้เคยเลือก > ภาษาเบราว์เซอร์
+/**
+ * เดาภาษาเมื่อยังไม่เคยเลือก — ค่าเริ่มต้นไทย, ให้อังกฤษเฉพาะคนที่ดูเป็นต่างชาติชัดเจน
+ * - บอท (Googlebot ฯลฯ) → ไทยเสมอ: URL หลักประกาศ hreflang="th" ส่วนหน้าอังกฤษ Google เข้าทาง ?lang=en
+ * - มี "th" ในรายการภาษาของเบราว์เซอร์ หรือโซนเวลาไทย (คนไทยที่ตั้ง Chrome เป็นอังกฤษ) → ไทย
+ * ไม่ใช้การหาประเทศจาก IP เพราะต้องส่งข้อมูลไปบริการภายนอก (ขัดกับ "ไม่มีอะไรออกจากเครื่อง")
+ */
+function guessLang() {
+  if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return "th";
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || ""];
+  if (langs.some((l) => l.toLowerCase().startsWith("th"))) return "th";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  if (tz === "Asia/Bangkok") return "th";
+  return "en";
+}
+
+// ลำดับ: ?lang= ใน URL > ที่ผู้ใช้เคยเลือก > เดาจากเบราว์เซอร์/โซนเวลา
 let lang = new URLSearchParams(location.search).get("lang")
   || localStorage.getItem(KEY)
-  || (navigator.language?.toLowerCase().startsWith("th") ? "th" : "en");
+  || guessLang();
 if (!DICT[lang]) lang = "th";
 
 export const getLang = () => lang;
