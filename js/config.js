@@ -75,7 +75,7 @@ export const DONATE = {
 export const FEEDBACK = {
   // ฟอร์มที่ไม่ต้องล็อกอิน (Google Forms / Tally): ใส่ลิงก์ pre-filled ที่ช่อง "ข้อมูลเครื่อง" กรอกไว้ว่า __INFO__
   // เช่น "https://docs.google.com/forms/d/e/XXXX/viewform?usp=pp_url&entry.123456789=__INFO__"
-  formUrl: "",
+  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdyxH1DepWFN6xQ508KQrBIH6-90_SEUAqKaFpmJ7G81u2u0g/viewform?usp=pp_url&entry.1986607164=__INFO__",
   // repo ที่มีเทมเพลตใน .github/ISSUE_TEMPLATE เช่น "sontayat1990-art/transcribe"
   githubRepo: "sontayat1990-art/transcribe",
 };

@@ -1,7 +1,6 @@
-# ปิด issue เปล่า ให้ใช้เทมเพลตเท่านั้น
-# ถ้ามีฟอร์มแล้ว เพิ่ม contact_links ชี้ไปที่ฟอร์ม (สำหรับคนไม่มีบัญชี GitHub):
-# contact_links:
-#   - name: 💬 ส่งความเห็นแบบไม่ต้องสมัคร / Feedback without an account
-#     url: https://forms.gle/xxxxx
-#     about: ใช้ฟอร์มนี้ถ้าไม่มีบัญชี GitHub
+# ปิด issue เปล่า ให้ใช้เทมเพลตเท่านั้น; คนไม่มีบัญชี GitHub ไปที่ฟอร์ม
 blank_issues_enabled: false
+contact_links:
+  - name: 💬 ส่งความเห็นแบบไม่ต้องสมัคร / Feedback without a GitHub account
+    url: https://docs.google.com/forms/d/e/1FAIpQLSdyxH1DepWFN6xQ508KQrBIH6-90_SEUAqKaFpmJ7G81u2u0g/viewform
+    about: ใช้ฟอร์มนี้ถ้าไม่มีบัญชี GitHub / Use this form if you don't have a GitHub account
