@@ -87,6 +87,11 @@ project = { id, name, created, language, task, model, segments: segment[], pcm: 
 แก้ `DONATE` ใน `js/config.js` แล้ววางรูป QR ที่ `assets/promptpay.jpg`
 - สร้าง QR จากแอปธนาคาร (รับเงิน) ด้วย **PromptPay เบอร์โทร/e-Wallet** — อย่าใช้เลขบัตรประชาชน (ใครสแกนก็เห็น)
 
+## ขอบริจาคตอนถอดเสร็จ (`donate.js` → `renderThanks`)
+- แสดงกล่อง "ประหยัดเวลาไปราว X" + QR เล็ก ใต้หัวผลลัพธ์ เมื่อถอดเสร็จ — ประเมินเวลาพิมพ์เอง = ความยาวคลิป × `TYPING_FACTOR` (4)
+- ไม่แสดงถ้า: คลิป < 30 วินาที, ประหยัด < 1 นาที (เช่นโหมด CPU), หรือผู้ใช้กด "ไม่ต้องถามอีก 30 วัน"
+- สถิติสะสมเก็บใน localStorage `transcribe-web.saved` (เครื่องนี้เท่านั้น)
+
 ## เครื่องไม่มี GPU / จำกัดการใช้ GPU
 - **ทดสอบโหมด CPU:** เปิด `?device=cpu` → บังคับใช้ WASM + รุ่น Small (วัดได้ ~0.1–0.21x realtime บน 28 คอร์ ไม่มี cross-origin isolation; ไทยผิดเยอะ)
 - ก่อนเริ่มจะแสดงกล่อง `#warn`: ไม่มี GPU (พร้อมประมาณเวลาจาก `SPEED.wasm`), ประมาณเวลา GPU (`SPEED.webgpu`), มือถือ, RAM น้อย, Small+ไทย และทางเลือกอื่น

@@ -7,7 +7,7 @@ import { createEditor } from "./editor.js";
 import { download } from "./export.js";
 import { saveProject, getProject, listProjects, deleteProject } from "./store.js";
 import { detectGpu, FORCE_CPU, IS_MOBILE, DEVICE_MEMORY } from "./gpu.js";
-import { renderDonate } from "./donate.js";
+import { renderDonate, renderThanks, recordJob, shouldAsk } from "./donate.js";
 import { renderAd } from "./ads.js";
 import { renderFeedback, fbContext, errorReportLink } from "./feedback.js";
 import { initAnalytics, track } from "./analytics.js";
@@ -20,7 +20,9 @@ const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padSta
 function fmtLong(s) {
   if (s < 60) return t("time.sec", { n: Math.max(1, Math.round(s)) });
   if (s < 3600) return t("time.min", { n: Math.round(s / 60) });
-  return t("time.hour", { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) });
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  if (m === 60) return t("time.hourOnly", { h: h + 1 });
+  return m ? t("time.hour", { h, m }) : t("time.hourOnly", { h });
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -30,6 +32,7 @@ let busy = false;
 let gpuInfo = null;
 let lastStatus = null; // {key, vars, pct} เก็บไว้แปลใหม่ตอนสลับภาษา
 let device = null;
+let thanksJob = null; // กล่องขอบริจาคหลังถอดเสร็จ (null = ไม่แสดง)
 
 // ---------- render ส่วนที่ขึ้นกับภาษา ----------
 function renderSelects() {
@@ -117,9 +120,17 @@ function renderAll() {
   updateWarnings();
   renderDonate($("#donate"));
   renderFeedback($("#feedback"));
+  showThanks();
   if (lastStatus) status(lastStatus.key, lastStatus.vars, lastStatus.pct);
   editor.rerender();
   refreshHistory();
+}
+
+function showThanks() {
+  renderThanks($("#thanks"), thanksJob, fmtLong, (ev) => {
+    if (ev === "later" || ev === "snooze") thanksJob = null;
+    track(`thanks_${ev}`);
+  });
 }
 
 // ---------- init ----------
@@ -203,6 +214,7 @@ async function ensureModel(key) {
 // ---------- ถอดเสียง ----------
 $("#go").onclick = async () => {
   if (!file || busy) return;
+  thanksJob = null; showThanks();
   busy = true; $("#go").disabled = true;
   let t0;
   try {
@@ -260,6 +272,9 @@ $("#go").onclick = async () => {
     });
     await saveProject(current);
     refreshHistory();
+    // ช่วงที่คนเพิ่งได้ประโยชน์ = ขอบริจาค (ข้ามคลิปสั้น / คนที่กด "ไม่ต้องถาม")
+    const job = recordJob(duration, sec);
+    if (shouldAsk(job)) { thanksJob = job; showThanks(); track("thanks_shown", { minutes: Math.ceil(duration / 60) }); }
   } catch (e) {
     console.error(e);
     Object.assign(fbContext, { device, error: e?.message || String(e) });
@@ -299,6 +314,7 @@ $("#history").onclick = async (e) => {
   const openId = e.target.dataset.open, delId = e.target.dataset.del;
   if (openId) {
     current = await getProject(openId);
+    thanksJob = null; showThanks();
     $("#result").hidden = false;
     $("#result-name").textContent = current.name;
     editor.setSegments(current.segments);
