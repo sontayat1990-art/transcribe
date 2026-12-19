@@ -97,3 +97,16 @@ label input[type="checkbox"] { width: auto; padding: 0; margin: 0 4px 0 0; verti
 
 /* โฆษณา */
 .ad { margin-bottom: 16px; min-height: 90px; text-align: center; }
+
+/* ตัดช่วงเงียบ */
+.silence p { margin: 6px 0; }
+.sil-tl { width: 100%; display: block; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.sil-legend { display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.sil-legend .k, .sil-legend .c { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sil-legend .k { background: #2563eb; } .sil-legend .c { background: #e48a8a; margin-left: 8px; }
+.silence input[type="range"] { padding: 0; width: 220px; max-width: 70vw; }
+.sil-video { width: 100%; max-height: 360px; background: #000; border-radius: 8px; margin-top: 4px; }
+.sil-skip { flex-direction: row; margin: 6px 0 10px; }
+.sil-export { border-top: 1px solid var(--line); padding-top: 10px; }
+.sil-fps { flex-direction: row; align-items: center; gap: 6px; }
+.sil-fps select { font-size: 13px; padding: 4px 6px; }

@@ -29,6 +29,10 @@ python -m http.server 8780 --directory ai-tools/transcribe-web
 | `js/i18n.js` | **ข้อความทุกภาษา** (ไทย/อังกฤษ) + สลับภาษา | `t(key, vars)`, `setLang(l)`, `getLang()`, `applyDom()`, event `langchange` | – |
 | `js/analytics.js` | สถิติการใช้งาน (ปิดเป็นค่าเริ่มต้น) | `initAnalytics()`, `track(name, params)` | config |
 | `js/ads.js` | ช่องโฆษณา AdSense (ปิดเป็นค่าเริ่มต้น) | `renderAd(el)` | config |
+| `js/silence.js` | ตัดช่วงเงียบ: หาช่วงพูด, คำนวณช่วงที่เก็บ, ตัดเสียง, WAV/EDL/FCPXML/คำสั่ง ffmpeg, เลื่อนเวลาซับ (pure) | `detectSpeech, energyProbs, computeRanges, stats, snapRanges, mapTime, retimeSegments, cutChannels, toWav, toEdl, toFcpxml, toFfmpegCmd, saveAs` | config (ผ่าน worker) |
+| `js/vad-worker.js` | Silero VAD (ONNX) ใน Web Worker ผ่าน Transformers.js (WASM) | in `{audio}` → out `progress*`, `{type:"result", probs}` (1 ค่า/32ms) | config, CDN |
+| `js/video-cut.js` | ส่งออกวิดีโอที่ตัดแล้ว (WebCodecs + mp4box.js + mp4-muxer) — โหลดเมื่อใช้เท่านั้น | `canCutVideo()`, `probeMp4(file)`, `cutVideo(file, probe, ranges, {onProgress, signal})` → `{blob, audioCodec}` | config, silence, CDN |
+| `js/silence-ui.js` | กล่อง "ตัดช่วงเงียบอัตโนมัติ" (ไทม์ไลน์, ปรับค่า, ดูตัวอย่าง, ปุ่มส่งออก) | `initSilence(el, {getSegments, track})` → `{setFile(f), refresh()}` | audio, silence, video-cut, i18n, export, gpu |
 | `js/app.js` | ตัวประสาน: ผูก UI กับโมดูลทั้งหมด | – | ทุกโมดูล |
 | `index.html`, `css/style.css` | โครงหน้า / สไตล์ | – | – |
 
@@ -98,6 +102,22 @@ project = { id, name, created, language, task, model, segments: segment[], pcm: 
 - **จำกัด GPU** (`#limit`, ระดับใน `GPU_LIMIT_LEVELS`): duty cycle — ถอดหนึ่งช่วงแล้วพัก `work × (100/n − 1)` → โหลดเฉลี่ย ≈ n% (ขณะทำงานยังเต็มแรง เบราว์เซอร์ตั้งเพดานจริงไม่ได้) จำค่าไว้ใน localStorage; ปิดอัตโนมัติในโหมด CPU
   - วัดจริงที่ 50%: ช่วงทำงาน 30–55% / ช่วงพัก ~5%, คลิป 57 วินาทีใช้ 1:36
 - ระหว่างถอดแสดงเวลาที่เหลือ (คิดจากความเร็วจริงรวมเวลาพัก)
+
+## ตัดช่วงเงียบอัตโนมัติ (สำหรับคลิปพูดหน้ากล้อง)
+กล่อง `#silence` ใช้ไฟล์เดียวกับที่เลือกด้านบน: กด "หาช่วงเงียบ" → ไทม์ไลน์ (น้ำเงิน = เก็บ, แดง = ตัด) → ปรับ
+"ตัดช่วงเงียบที่ยาวเกิน" (0.2–2 วิ) / "เผื่อหัว-ท้ายเสียงพูด" (0–0.5 วิ) ได้ทันทีไม่ต้องวิเคราะห์ใหม่ (จำค่าไว้ใน localStorage) →
+ดูตัวอย่างด้วย `<video>` ที่กระโดดข้ามช่วงที่ตัด → ส่งออก
+- **หาช่วงพูด**: Silero VAD (`onnx-community/silero-vad`, MIT, ~2MB) บน CPU ใน worker ~25x realtime (คลิป 75 วิ ≈ 3 วิ รวมโหลด)
+  ถ้าโหลดโมเดลไม่ได้ใช้การวัดความดัง (RMS เทียบเสียงพื้น) แทน และบอกผู้ใช้
+- **MP4**: ถอดทุกเฟรมด้วย `VideoDecoder` → เก็บเฉพาะเฟรมในช่วงที่เก็บ → `VideoEncoder` H.264 (บิตเรตใกล้ต้นฉบับ, keyframe ทุก ~2 วิ)
+  + เสียง `decodeAudioData` 48kHz → ตัด (fade 6ms) → AAC (ถ้าเบราว์เซอร์ไม่มี AAC ใช้ Opus) → `mp4-muxer` (fast start)
+  - วัดบน RTX 3060 Ti (Chromium 158): คลิป 75 วิ 1080p30 ใช้ ~7 วิ, 720p ~4 วิ (เร็วกว่าเวลาจริง ~10 เท่า); เก็บ rotation ของคลิปมือถือ
+  - รับเฉพาะ MP4/MOV (H.264/HEVC/VP9/AV1 ที่เบราว์เซอร์ถอดได้); ไฟล์ผลลัพธ์อยู่ใน RAM ทั้งไฟล์ → คลิปยาวมากบนมือถืออาจไม่พอ (มีคำเตือน)
+  - ไม่ใช้ ffmpeg.wasm เพราะ `@ffmpeg/core` เป็น GPL-2.0 (และแบบ single-thread ช้ากว่ามาก)
+- **WAV** 48kHz ตัดแล้ว · **EDL** (CMX3600, `AA/V`, NDF) สำหรับ Premiere/Resolve · **FCPXML 1.9** สำหรับ Final Cut/Resolve
+  (อ้างไฟล์ต้นฉบับด้วยชื่อ — โปรแกรมจะให้ relink) · **คำสั่ง ffmpeg** (`select/aselect`) · **SRT ตามเวลาใหม่** ถ้าถอดเสียงไฟล์ชื่อเดียวกันไว้แล้ว
+- ทุกไฟล์ใช้ช่วงที่ปัดให้ตรงเฟรมเดียวกัน (`snapRanges`) เสียง/ภาพ/ซับจึงยาวเท่ากันพอดี
+- สถิติ: `cut_analyze` (นาที, วิธี, วินาที), `cut_export` (รูปแบบ, นาที, ความเร็ว) — ไม่ส่งชื่อไฟล์
 
 ## ข้อจำกัด
 - ภาษาไทยต้องใช้ **large-v3 ตัวเต็ม** (ดาวน์โหลด ~2.1GB, ~1.2x realtime บน RTX 3060 Ti) — turbo สะกดไทยผิดเยอะ แอปเลือกให้อัตโนมัติตามภาษา
