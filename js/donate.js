@@ -2,8 +2,12 @@
 import { DONATE, ADS } from "./config.js";
 import { t } from "./i18n.js";
 
+/** path รูป QR ใน config เป็น path จาก root ของเว็บ — แปลงเป็น URL เต็มให้ใช้ได้จากหน้าในโฟลเดอร์ย่อย (เช่น remove-bg/) */
+export const qrUrl = () => DONATE.promptpayQr && new URL(DONATE.promptpayQr, new URL("../", import.meta.url)).href;
+
 export function renderDonate(el) {
-  const { promptpayQr, promptpayName, kofi } = DONATE;
+  const { promptpayName, kofi } = DONATE;
+  const promptpayQr = qrUrl();
   const qr = promptpayQr
     ? `<a href="${promptpayQr}" target="_blank" rel="noopener" title="${t("don.zoom")}"><img src="${promptpayQr}" alt="PromptPay QR" class="qr qr-img" loading="lazy"></a>${promptpayName ? `<div class="muted small">${promptpayName}</div>` : ""}`
     : `<div class="qr qr-empty">${t("don.qrEmpty")}</div>`;
