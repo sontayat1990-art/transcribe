@@ -279,3 +279,18 @@ export function setLang(l) {
   applyDom();
   window.dispatchEvent(new CustomEvent("langchange", { detail: l }));
 }
+
+/**
+ * เพิ่ม/ทับข้อความจากหน้าอื่น (เช่น remove-bg/i18n-rmbg.js) โดยไม่ต้องแก้ DICT ด้านบน
+ *   extendDict({ th: {...}, en: {...} }) — มีผลเฉพาะหน้าที่เรียก (โหลดโมดูลแยกกันทุกหน้า)
+ *   ทับ doc.title / doc.desc ได้ เพื่อให้ applyDom ตั้ง <title>/description ของหน้านั้นถูกต้อง
+ */
+export function extendDict(extra) {
+  for (const [l, d] of Object.entries(extra)) DICT[l] = Object.assign(DICT[l] || {}, d);
+}
+
+// ลิงก์ "เครื่องมืออื่น" ท้ายหน้าถอดเสียง (ไปหน้า remove-bg/)
+extendDict({
+  th: { "nav.other": "เครื่องมือฟรีอื่นๆ:", "nav.removeBg": "ลบพื้นหลังรูป / พื้นขาว Shopee" },
+  en: { "nav.other": "More free tools:", "nav.removeBg": "Remove image background / white background" },
+});

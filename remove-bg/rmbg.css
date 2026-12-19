@@ -1,0 +1,28 @@
+/* หน้า ลบพื้นหลังรูป — ต่อจาก ../css/style.css */
+.rb-list { display: flex; flex-direction: column; gap: 14px; }
+.rb-item { border-top: 1px solid var(--line); padding-top: 12px; }
+.rb-item:first-child { border-top: 0; padding-top: 0; }
+.rb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rb-pair figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center; height: 260px; background: #fafbfc; }
+@media (max-width: 520px) { .rb-pair figure { height: 170px; } }
+.rb-pair img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.rb-pair figcaption { position: absolute; left: 6px; top: 6px; font-size: 11px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 1px 8px; color: var(--mute); }
+/* ลายตารางหมากรุกแสดงส่วนโปร่งใส */
+.rb-pair .checker { background-color: #fff; background-image:
+  linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+  linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+  background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.rb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.spin { width: 28px; height: 28px; border: 3px solid #dbe3f5; border-top-color: var(--acc); border-radius: 50%; animation: rb-spin 1s linear infinite; }
+@keyframes rb-spin { to { transform: rotate(360deg); } }
+.rb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.rb-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+.rb-meta .row-actions { margin: 0 0 0 auto; }
+.rb-meta .row-actions .btn { font-size: 13px; padding: 5px 10px; }
+#mode-help { margin: 8px 0 0; }
+#color-wrap[hidden] { display: none; } /* label ใน style.css เป็น flex ซึ่งทับ [hidden] */
+#color { padding: 2px; width: 56px; height: 38px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.tools a { color: var(--acc); }
+@media (max-width: 520px) { .rb-meta .row-actions { margin-left: 0; } }

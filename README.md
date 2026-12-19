@@ -31,6 +31,12 @@ python -m http.server 8780 --directory ai-tools/transcribe-web
 | `js/ads.js` | ช่องโฆษณา AdSense (ปิดเป็นค่าเริ่มต้น) | `renderAd(el)` | config |
 | `js/app.js` | ตัวประสาน: ผูก UI กับโมดูลทั้งหมด | – | ทุกโมดูล |
 | `index.html`, `css/style.css` | โครงหน้า / สไตล์ | – | – |
+| `remove-bg/index.html`, `remove-bg/rmbg.css` | หน้า "ลบพื้นหลังรูป" (SEO head ของตัวเอง) | – | `../css/style.css` |
+| `remove-bg/rmbg-config.js` | โมเดลลบพื้นหลัง, ขนาดสูงสุด, พรีเซ็ต Shopee/Lazada, เกณฑ์ขอบริจาค | `RMBG_MODELS, DEFAULT_RMBG, CPU_RMBG, MAX_SIDE, WARN_MOBILE, SQUARE_PRESET, ASK_AFTER_IMAGES, ASK_AGAIN_EVERY` | – |
+| `remove-bg/rmbg-worker.js` | รันโมเดลใน Web Worker (pipeline `background-removal`) | โปรโตคอล `load / run` (ดูหัวไฟล์) | config, CDN |
+| `remove-bg/compose.js` | รูปที่ตัดแล้ว → PNG พื้นใส / JPG พื้นสี / JPG จัตุรัสพื้นขาว | `toCanvas(w, h, rgba)` (+ `.bbox`), `alphaBBox(rgba, w, h)`, `compose(cut, {mode, color})` | rmbg-config |
+| `remove-bg/i18n-rmbg.js` | ข้อความไทย/อังกฤษของหน้า remove-bg (`rb.*`) | เรียก `extendDict()` ตอน import | i18n |
+| `remove-bg/app.js` | ตัวประสานหน้า remove-bg | – | ทุกโมดูลข้างบน + gpu, donate, feedback, analytics |
 
 **รูปแบบข้อมูลกลาง**
 ```js
@@ -45,6 +51,7 @@ project = { id, name, created, language, task, model, segments: segment[], pcm: 
 - ข้อความทั้งหมดอยู่ใน `js/i18n.js` (`DICT.th` / `DICT.en`) — **ห้ามเขียนข้อความตายตัวในโมดูลอื่น** ให้ใช้ `t("key")`
 - โมดูลที่ไม่มี UI (audio, worker, gpu) ส่ง error เป็น key เช่น `throw new Error("err.decode")` แล้ว UI แปลด้วย `t(e.message)`
 - ลำดับเลือกภาษา: `?lang=en` ใน URL > ที่ผู้ใช้เคยเลือก > ภาษาเบราว์เซอร์; สลับแล้ว URL เปลี่ยนตาม (แชร์ลิงก์ได้ภาษาเดียวกัน)
+- หน้าอื่น (เช่น `remove-bg/`) เก็บข้อความในไฟล์ของตัวเองแล้วเรียก `extendDict({th:{...}, en:{...}})` (ท้าย `i18n.js`) — ทับ `doc.title`/`doc.desc` ได้เฉพาะหน้านั้น
 
 ## SEO (ให้ Google หาเจอ)
 มีให้แล้ว: title/description คีย์เวิร์ดไทย, `hreflang` th/en, canonical ตามภาษา, Open Graph + รูป `assets/og.png`
@@ -56,6 +63,18 @@ project = { id, name, created, language, task, model, segments: segment[], pcm: 
 3. สมัคร [Google Search Console](https://search.google.com/search-console) → ยืนยันความเป็นเจ้าของ → ส่ง `sitemap.xml` → ขอ index หน้าแรก
 4. ทดสอบ rich result: [Rich Results Test](https://search.google.com/test/rich-results) / ทดสอบรูปตอนแชร์: Facebook Sharing Debugger
 5. ที่ช่วย SEO มากที่สุดในระยะยาวคือ **ลิงก์จากที่อื่น** — โพสต์ในกลุ่ม Facebook คนทำคลิป/YouTuber, Pantip, ใส่ลิงก์ใน README GitHub
+
+## หน้า "ลบพื้นหลังรูป" (`remove-bg/`)
+https://sontayat1990-art.github.io/transcribe/remove-bg/ — ลากรูป (JPG/PNG/WebP, หลายรูป, วางจากคลิปบอร์ดได้) → ลบพื้นหลังบนการ์ดจอ (WebGPU; ไม่มีก็ใช้ CPU/WASM) → ดาวน์โหลดทีละรูปหรือ ZIP
+- ผลลัพธ์: **พื้นขาวจัตุรัส Shopee/Lazada** (ค่าเริ่มต้น), PNG พื้นใส, JPG พื้นสี — เปลี่ยนแบบหลังทำเสร็จได้ทันทีโดยไม่ต้องรันโมเดลใหม่
+- พื้นขาวจัตุรัส (`SQUARE_PRESET`): ตัดกรอบเฉพาะตัวสินค้า วางกลางภาพ 1:1 ให้กิน 84% ของด้าน ขนาด 1000–2000px ตามรูปเดิม, JPG ลดคุณภาพอัตโนมัติจนไม่เกิน 2MB
+  (อ้างอิงคู่มือผู้ขาย/บทความภายนอก: 1:1, ≥ 800–1000px, พื้นขาว, สินค้า ≥ 70–80% ของภาพ, ≤ 2MB — ไม่ใช่สเปกทางการ ตรวจ Seller Centre อีกครั้ง)
+- โมเดล (ไลเซนส์ใช้เชิงพาณิชย์ได้เท่านั้น — **ห้าม** briaai/RMBG-1.4 / 2.0 เพราะ non-commercial): ดู `RMBG_MODELS` ใน `remove-bg/rmbg-config.js`
+- รูปใหญ่ถูกย่อก่อนประมวลผล (`MAX_SIDE`: คอม 4096px / มือถือ 2048px) กัน RAM เต็ม
+- ZIP ใช้ [fflate](https://github.com/101arrowz/fflate) (MIT) จาก jsDelivr โหลดเมื่อกดปุ่มเท่านั้น
+- ขอบริจาคเบาๆ หลังทำเสร็จ: ครั้งแรกเมื่อสะสมครบ `ASK_AFTER_IMAGES` รูป แล้วทุก `ASK_AGAIN_EVERY` รูป, ไม่เกินครั้งเดียวต่อการเปิดหน้า (กด "ไม่ต้องถามอีก 30 วัน" ได้)
+- event สถิติ: `rmbg_add`, `rmbg_done` (จำนวน, โมเดล, device, แบบผลลัพธ์, ms เฉลี่ย), `rmbg_download` — ไม่ส่งชื่อไฟล์
+- ทดสอบ: `?device=cpu` บังคับ CPU, `?lang=en`; รูป og ต้นฉบับ `assets/og-remove-bg-src.html`
 
 ## สถิติ / โฆษณา (ปิดไว้ทั้งคู่)
 - สถิติ: ตั้ง `ANALYTICS.provider` ใน `config.js` เป็น `"cloudflare"` (นับ page view, ไม่มี cookie), `"goatcounter"` หรือ `"ga4"` (นับ event ได้)
