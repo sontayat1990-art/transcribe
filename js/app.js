@@ -64,7 +64,8 @@ function probeDuration(f) {
   return new Promise((res) => {
     const m = document.createElement(f.type.startsWith("audio") ? "audio" : "video");
     m.preload = "metadata";
-    const done = (v) => { URL.revokeObjectURL(m.src); res(v); };
+    // ถอด src ก่อน revoke ไม่งั้นเบราว์เซอร์ยังโหลดต่อแล้วขึ้น ERR_FILE_NOT_FOUND blob:
+    const done = (v) => { const u = m.src; m.removeAttribute("src"); m.load(); URL.revokeObjectURL(u); res(v); };
     m.onloadedmetadata = () => done(Number.isFinite(m.duration) ? m.duration : null);
     m.onerror = () => done(null);
     m.src = URL.createObjectURL(f);

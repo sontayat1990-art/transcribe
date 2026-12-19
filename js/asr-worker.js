@@ -7,8 +7,13 @@
 //   error ทุกแบบ                                        -> out: {id, type:"error", message}
 import { TRANSFORMERS_URL } from "./config.js";
 
-const { pipeline, env } = await import(TRANSFORMERS_URL);
-env.allowLocalModels = false; // โหลดจาก Hugging Face Hub เท่านั้น (เบราว์เซอร์ cache ไว้ให้)
+// ห้าม top-level await: ข้อความที่ส่งมาระหว่างรอ import จะหายไปเงียบๆ (onmessage ยังไม่ถูกตั้ง)
+// จึงโหลดไลบรารีเป็น promise แล้วให้ทุกข้อความรอ libReady ก่อน
+let pipeline, env;
+const libReady = import(TRANSFORMERS_URL).then((m) => {
+  ({ pipeline, env } = m);
+  env.allowLocalModels = false; // โหลดจาก Hugging Face Hub เท่านั้น (เบราว์เซอร์ cache ไว้ให้)
+});
 
 let asr = null, loadedKey = null;
 
@@ -74,6 +79,7 @@ function post(msg) { self.postMessage(msg); }
 
 self.onmessage = async ({ data }) => {
   try {
+    await libReady;
     if (data.type === "load") await load(data.id, data.key, data.model, data.forceCpu);
     else if (data.type === "transcribe") await transcribe(data.id, data);
     else if (data.type === "relisten") await relisten(data.id, data);
