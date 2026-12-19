@@ -12,6 +12,7 @@ import { renderAd } from "./ads.js";
 import { renderFeedback, fbContext, errorReportLink } from "./feedback.js";
 import { initAnalytics, track } from "./analytics.js";
 import { t, getLang, setLang, applyDom } from "./i18n.js";
+import { initSilence } from "./silence-ui.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -169,6 +170,12 @@ detectGpu().then((g) => {
   track("gpu_check", { webgpu: g.ok ? "yes" : "no", mobile: IS_MOBILE ? "yes" : "no" });
 });
 
+// ตัดช่วงเงียบ: ใช้ไฟล์เดียวกับที่เลือกไว้; ส่งซับให้เฉพาะเมื่อถอดเสียงไฟล์ชื่อเดียวกันแล้ว (SRT ตามเวลาใหม่)
+const silence = initSilence($("#silence"), {
+  getSegments: (f) => (f && current?.name === f.name ? current.segments : null),
+  track,
+});
+
 const editor = createEditor($("#editor"), {
   onPlay: (line) => { const s = current.segments[line]; play(current.pcm, s.start, s.end); },
   onRelisten: async (line) => {
@@ -193,6 +200,7 @@ drop.addEventListener("drop", (e) => pick(e.dataTransfer.files[0]));
 async function pick(f) {
   if (!f) return;
   file = f;
+  silence.setFile(f);
   $("#picked").textContent = `${f.name} (${(f.size / 1048576).toFixed(1)} MB)`;
   $("#go").disabled = busy;
   fileDuration = await probeDuration(f);
@@ -273,6 +281,7 @@ $("#go").onclick = async () => {
     });
     await saveProject(current);
     refreshHistory();
+    silence.refresh(); // มีซับแล้ว → เปิดปุ่ม SRT ตามเวลาใหม่
     // ช่วงที่คนเพิ่งได้ประโยชน์ = ขอบริจาค (ข้ามคลิปสั้น / คนที่กด "ไม่ต้องถาม")
     const job = recordJob(duration, sec);
     if (shouldAsk(job)) { thanksJob = job; showThanks(); track("thanks_shown", { minutes: Math.ceil(duration / 60) }); }

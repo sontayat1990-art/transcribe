@@ -2,6 +2,13 @@
 
 export const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 
+// ตัดช่วงเงียบ → ส่งออกวิดีโอ (โหลดเฉพาะตอนกดส่งออก MP4): แยกไฟล์ MP4 + รวมไฟล์ MP4 หลังเข้ารหัสด้วย WebCodecs
+// mp4box.js = BSD-3-Clause, mp4-muxer = MIT (ไม่ใช้ ffmpeg.wasm เพราะ @ffmpeg/core เป็น GPL)
+export const VIDEO_LIBS = {
+  mp4box: "https://cdn.jsdelivr.net/npm/mp4box@2.6.0/dist/mp4box.all.mjs",
+  muxer: "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs",
+};
+
 // dtype แยกรายโมดูล: encoder ไวต่อ quantization มาก จึงใช้ fp16, decoder ใช้ q4 ให้เล็ก
 // noF16 = การ์ดที่ไม่รองรับ shader-f16 ; wasm = เครื่องที่ไม่มี WebGPU (ช้ามาก ใช้ได้แค่รุ่นเล็ก)
 export const MODELS = {
